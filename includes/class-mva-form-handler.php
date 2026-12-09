@@ -77,8 +77,6 @@ class MVA_Form_Handler
 
     private static function send_to_ghl($api_key, $location_id, $name, $email, $phone, $form_data, $math)
     {
-        $log_file = MVA_PLUGIN_DIR . 'ghl_debug.log';
-
         // Build note content
         $low  = isset($math['low'])  ? '$' . number_format($math['low'])  : 'N/A';
         $mid  = isset($math['mid'])  ? '$' . number_format($math['mid'])  : 'N/A';
@@ -110,12 +108,6 @@ class MVA_Form_Handler
             'source'     => 'MVA Settlement Calculator',
         );
 
-        // Log payload
-        $log_entry  = "---MVA---\n";
-        $log_entry .= "Time: " . date('Y-m-d H:i:s') . "\n";
-        $log_entry .= "Payload: " . json_encode($payload, JSON_PRETTY_PRINT) . "\n";
-        file_put_contents($log_file, $log_entry, FILE_APPEND);
-
         $api_url = 'https://services.leadconnectorhq.com/contacts/';
         $headers = array(
             'Authorization' => 'Bearer ' . $api_key,
@@ -136,10 +128,8 @@ class MVA_Form_Handler
 
         if (!is_wp_error($resp) && $resp_code < 300 && isset($resp_body['contact']['id'])) {
             $contact_id = $resp_body['contact']['id'];
-            file_put_contents($log_file, "Response: $resp_code | ContactID: $contact_id\n", FILE_APPEND);
         } elseif ($resp_code === 400 && isset($resp_body['meta']['contactId'])) {
             $contact_id = $resp_body['meta']['contactId'];
-            file_put_contents($log_file, "Response: $resp_code (duplicate) | ContactID: $contact_id\n", FILE_APPEND);
 
             // Update existing contact
             $put_payload = $payload;
@@ -152,9 +142,7 @@ class MVA_Form_Handler
                 'timeout'  => 15,
             ));
             $put_code = wp_remote_retrieve_response_code($put_resp);
-            file_put_contents($log_file, "PUT Update: $put_code\n", FILE_APPEND);
         } else {
-            file_put_contents($log_file, "Response: $resp_code | ERROR: " . wp_remote_retrieve_body($resp) . "\n", FILE_APPEND);
         }
 
         // Add note to contact
@@ -166,7 +154,6 @@ class MVA_Form_Handler
                 'timeout'  => 15,
             ));
             $note_code = wp_remote_retrieve_response_code($note_resp);
-            file_put_contents($log_file, "Note: $note_code\n", FILE_APPEND);
         }
     }
 
