@@ -106,6 +106,11 @@ class MVA_Form_Handler
             'phone'      => $phone,
             'tags'       => array('web-calculator-mva-lead'),
             'source'     => 'MVA Settlement Calculator',
+            // Practice Area must match the GHL dropdown option exactly (English).
+            'customFields' => array(
+                array('key' => 'practice_area',      'field_value' => 'Auto Accident'),
+                array('key' => 'state_jurisdiction', 'field_value' => ($form_data['state'] ?? '')),
+            ),
         );
 
         $api_url = 'https://services.leadconnectorhq.com/contacts/';
