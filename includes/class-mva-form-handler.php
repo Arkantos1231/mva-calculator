@@ -108,7 +108,7 @@ class MVA_Form_Handler
             'source'     => 'MVA Settlement Calculator',
             // Practice Area must match the GHL dropdown option exactly (English).
             'customFields' => array(
-                array('key' => 'what_type_of_case_do_you_have',      'field_value' => 'Auto Accident'),
+                array('key' => 'what_type_of_case_do_you_have',      'field_value' => (strpos(get_locale(), 'es') === 0 ? 'Accidente de Auto' : 'Auto Accident')),
                 array('key' => 'state_jurisdiction', 'field_value' => ($form_data['state'] ?? '')),
             ),
         );
