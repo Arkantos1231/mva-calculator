@@ -760,7 +760,7 @@
         disclaimerBox.innerHTML = '<strong class="mva-disclaimer-label">' + T.disclaimer_label + ':</strong> ' + state.disclaimer;
         card.appendChild(disclaimerBox);
       }
-      if (math.low > 0 || math.high > 0) { var cb2 = ctaBlock(); if (cb2) card.appendChild(cb2); }
+      { var cb2 = ctaBlock(); if (cb2) card.appendChild(cb2); }
     }
 
     root.appendChild(card);
