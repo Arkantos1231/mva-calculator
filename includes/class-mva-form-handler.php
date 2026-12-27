@@ -48,6 +48,9 @@ class MVA_Form_Handler
         $ghl_api_key     = get_option('wcc_ghl_api_key');
         $ghl_location_id = get_option('wcc_ghl_location_id');
 
+        if (!$ghl_api_key || !$ghl_location_id) {
+            error_log('[mva-calculator] GHL API key or location ID is empty: lead was not sent to GHL.');
+        }
         if ($ghl_api_key && $ghl_location_id && $name && $email) {
             self::send_to_ghl(
                 $ghl_api_key,

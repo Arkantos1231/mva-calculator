@@ -3,7 +3,7 @@
  * Plugin Name: MVA Settlement Calculator
  * Plugin URI: https://pinderplotkin.com
  * Description: Multi-step Motor Vehicle Accident Settlement Calculator with AI-powered case analysis and GHL lead integration.
- * Version: 1.5.15.10
+ * Version: 1.5.15.11
  * Author: Julian Obando and Pinder Plotkin
  * Author URI: https://pinderplotkin.com
  * License: GPL v2 or later
@@ -124,6 +124,7 @@ class MVA_Settlement_Calculator
             'ajaxurl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('mva_calculator_nonce'),
             'lang'    => get_option('mva_language', 'en'),
+            'ctaPhone' => (strpos(get_locale(), 'es') === 0 ? '+18883650329' : '+18888445373'),
         ));
 
         // Enqueue only on pages that use the shortcode directly

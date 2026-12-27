@@ -251,6 +251,27 @@
 
   var lang = (typeof window !== 'undefined' && window.mvaAjax && window.mvaAjax.lang) ? window.mvaAjax.lang : 'en';
   var T = TRANSLATIONS[lang] || TRANSLATIONS['en'];
+  var STATE_ES = {"Alabama": "Alabama", "Alaska": "Alaska", "Arizona": "Arizona", "Arkansas": "Arkansas", "California": "California", "Colorado": "Colorado", "Connecticut": "Connecticut", "Delaware": "Delaware", "Florida": "Florida", "Georgia": "Georgia", "Hawaii": "Hawái", "Idaho": "Idaho", "Illinois": "Illinois", "Indiana": "Indiana", "Iowa": "Iowa", "Kansas": "Kansas", "Kentucky": "Kentucky", "Louisiana": "Luisiana", "Maine": "Maine", "Maryland": "Maryland", "Massachusetts": "Massachusetts", "Michigan": "Míchigan", "Minnesota": "Minnesota", "Mississippi": "Misisipi", "Missouri": "Misuri", "Montana": "Montana", "Nebraska": "Nebraska", "Nevada": "Nevada", "New Hampshire": "Nuevo Hampshire", "New Jersey": "Nueva Jersey", "New Mexico": "Nuevo México", "New York": "Nueva York", "North Carolina": "Carolina del Norte", "North Dakota": "Dakota del Norte", "Ohio": "Ohio", "Oklahoma": "Oklahoma", "Oregon": "Oregón", "Pennsylvania": "Pensilvania", "Rhode Island": "Rhode Island", "South Carolina": "Carolina del Sur", "South Dakota": "Dakota del Sur", "Tennessee": "Tennessee", "Texas": "Texas", "Utah": "Utah", "Vermont": "Vermont", "Virginia": "Virginia", "Washington": "Washington", "West Virginia": "Virginia Occidental", "Wisconsin": "Wisconsin", "Wyoming": "Wyoming", "Washington D.C.": "Washington D. C."};
+  function stateLabel(n){ return lang === 'es' && STATE_ES[n] ? STATE_ES[n] : n; }
+  var PH_SELECT = lang === 'es' ? 'Seleccionar...' : 'Select...';
+
+  function ctaBlock() {
+    var WPc = (typeof window !== 'undefined' && window.mvaAjax) ? window.mvaAjax : {};
+    var es = lang === 'es';
+    var phone = WPc.ctaPhone || '';
+    var url = WPc.ctaUrl || (phone ? 'tel:' + phone : '');
+    if (!url) return null;
+    var box = el('div', 'mva-result-cta');
+    box.style.cssText = 'margin-top:20px;text-align:center;';
+    var a = document.createElement('a');
+    a.href = url; a.className = 'mva-cta-button';
+    a.style.cssText = 'display:inline-block;background:#8b1a3c;color:#fff;padding:14px 28px;border-radius:8px;font-weight:700;text-decoration:none;';
+    a.textContent = es ? 'Revisar Mi Caso sin Costo' : 'Review My Case for Free';
+    var p = el('p'); p.style.cssText = 'margin:8px 0 0;font-size:13px;color:#5b6b7a;';
+    p.textContent = es ? 'Habla con un abogado para maximizar tu reclamo.' : 'Talk to a lawyer to maximize your claim.';
+    box.appendChild(a); box.appendChild(p);
+    return box;
+  }
   var STEPS = T.steps;
 
   /* ========== GA4 TRACKING ========== */
@@ -418,12 +439,12 @@
     var sel = el('select', 'mva-select');
     var defaultOpt = document.createElement('option');
     defaultOpt.value = '';
-    defaultOpt.textContent = 'Select...';
+    defaultOpt.textContent = PH_SELECT;
     sel.appendChild(defaultOpt);
     options.forEach(function (o) {
       var opt = document.createElement('option');
       opt.value = o;
-      opt.textContent = o;
+      opt.textContent = (field === 'state') ? stateLabel(o) : o;
       if (state.data[field] === o) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -727,6 +748,11 @@
         '<div class="mva-range-label">' + T.range_label + '</div>' +
         '<div class="mva-range-value">' + fmt(math.low) + ' <span class="mva-range-to">' + T.range_to + '</span> ' + fmt(math.high) + '</div>';
       card.appendChild(rangeWrap);
+      if (!(math.low > 0 || math.high > 0)) {
+        var zb = el('div', 'mva-disclaimer-box');
+        zb.textContent = lang === 'es' ? 'No hay suficientes datos de lesiones o gastos para estimar un rango. Pulsa Editar y completa esos pasos.' : 'Not enough injury or expense data to estimate a range. Click Edit and complete those steps.';
+        card.appendChild(zb);
+      }
 
       // Disclaimer below range
       if (state.disclaimer) {
@@ -734,6 +760,7 @@
         disclaimerBox.innerHTML = '<strong class="mva-disclaimer-label">' + T.disclaimer_label + ':</strong> ' + state.disclaimer;
         card.appendChild(disclaimerBox);
       }
+      if (math.low > 0 || math.high > 0) { var cb2 = ctaBlock(); if (cb2) card.appendChild(cb2); }
     }
 
     root.appendChild(card);
